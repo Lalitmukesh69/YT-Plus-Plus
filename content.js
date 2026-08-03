@@ -1,0 +1,248 @@
+/* ==========================================================================
+   YT++ Content Script (Runs on youtube.com)
+   ========================================================================== */
+
+let activeSettings = {
+  hideSidebarShorts: true,
+  hideHomeShorts: true,
+  hideSubscriptionShorts: true,
+  hideSearchShorts: true,
+  hideRecommendedShorts: true,
+  hidePlayables: true,
+  redirectShorts: true,
+  theme: 'cyberpunk',
+  totalBlocked: 0
+};
+
+let sessionBlockedCount = 0;
+let pendingBlockedIncrement = 0;
+let updateTimeout = null;
+
+// Initialize
+function init() {
+  chrome.storage.local.get(null, (settings) => {
+    // Merge defaults
+    activeSettings = { ...activeSettings, ...settings };
+    
+    // Apply styling classes to HTML
+    applyStylingClasses();
+    
+    // Check if current page is Shorts and redirect
+    checkUrlAndRedirect();
+    
+    // Start DOM observers
+    startObserver();
+  });
+}
+
+// Apply HTML classes to drive the CSS hiding rules
+function applyStylingClasses() {
+  const html = document.documentElement;
+  
+  const toggleClass = (className, shouldAdd) => {
+    if (shouldAdd) {
+      html.classList.add(className);
+    } else {
+      html.classList.remove(className);
+    }
+  };
+  
+  toggleClass('yt-hide-sidebar-shorts', activeSettings.hideSidebarShorts);
+  toggleClass('yt-hide-home-shorts', activeSettings.hideHomeShorts);
+  toggleClass('yt-hide-subscription-shorts', activeSettings.hideSubscriptionShorts);
+  toggleClass('yt-hide-search-shorts', activeSettings.hideSearchShorts);
+  toggleClass('yt-hide-recommended-shorts', activeSettings.hideRecommendedShorts);
+  toggleClass('yt-hide-playables', activeSettings.hidePlayables);
+  
+  // Apply theme class to body or elements
+  html.setAttribute('data-yt-theme', activeSettings.theme);
+}
+
+// Redirect client-side YouTube Shorts to watch page
+function checkUrlAndRedirect() {
+  if (activeSettings.redirectShorts && window.location.pathname.includes('/shorts/')) {
+    const parts = window.location.pathname.split('/shorts/');
+    if (parts[1]) {
+      const videoId = parts[1].split('?')[0];
+      if (videoId) {
+        console.log(`[YT++] Redirecting Shorts video ${videoId} to standard player.`);
+        window.location.replace(`https://www.youtube.com/watch?v=${videoId}${window.location.search}`);
+      }
+    }
+  }
+}
+
+// Periodically check URL for fast SPA navigation interception
+setInterval(checkUrlAndRedirect, 150);
+document.addEventListener("yt-navigate-finish", checkUrlAndRedirect);
+document.addEventListener("yt-page-data-updated", checkUrlAndRedirect);
+
+// Start MutationObserver to scan DOM for new items to hide and count
+function startObserver() {
+  const observer = new MutationObserver(() => {
+    scanAndCountBlocked();
+  });
+  
+  // Safely wait for body to be loaded
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(scanAndCountBlocked, 500);
+  } else {
+    document.addEventListener('DOMContentLoaded', () => {
+      observer.observe(document.body, { childList: true, subtree: true });
+      setTimeout(scanAndCountBlocked, 500);
+    });
+  }
+}
+
+// Scan elements and update block counts
+function scanAndCountBlocked() {
+  let newlyBlocked = 0;
+  
+  // 1. Sidebar Shorts (Robust text-based & link-based check)
+  if (activeSettings.hideSidebarShorts) {
+    const sidebarElements = document.querySelectorAll(
+      'ytd-guide-entry-renderer:not([data-yt-blocked]), ' +
+      'ytd-mini-guide-entry-renderer:not([data-yt-blocked]), ' +
+      'ytd-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked]), ' +
+      'ytd-mini-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked])'
+    );
+    sidebarElements.forEach(el => {
+      const hasShortsLink = el.querySelector('a[href*="/shorts"]') || el.querySelector('a[href*="shorts"]');
+      const hasShortsText = el.textContent && el.textContent.toLowerCase().includes('shorts');
+      
+      if (hasShortsLink || hasShortsText) {
+        el.setAttribute('data-yt-blocked', 'true');
+        el.classList.add('yt-blocked-sidebar-item');
+        newlyBlocked++;
+      }
+    });
+  }
+  
+  // 2. Home Feed shelves (Robust attributes & text-based check)
+  if (activeSettings.hideHomeShorts) {
+    const homeShelves = document.querySelectorAll(
+      'ytd-rich-section-renderer:not([data-yt-blocked]), ' +
+      'ytd-rich-shelf-renderer:not([data-yt-blocked]), ' +
+      'ytd-reel-shelf-renderer:not([data-yt-blocked])'
+    );
+    homeShelves.forEach(el => {
+      const isShortsShelf = el.hasAttribute('is-shorts') || 
+                            el.tagName.toLowerCase() === 'ytd-reel-shelf-renderer' ||
+                            (el.textContent && el.textContent.toLowerCase().includes('shorts'));
+      
+      if (isShortsShelf) {
+        el.setAttribute('data-yt-blocked', 'true');
+        el.classList.add('yt-blocked-home-item');
+        newlyBlocked++;
+      }
+    });
+  }
+  
+  // 3. Subscriptions Feed Shorts
+  if (activeSettings.hideSubscriptionShorts) {
+    const subElements = document.querySelectorAll(
+      'ytd-grid-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ' +
+      'ytd-rich-item-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])'
+    );
+    subElements.forEach(el => {
+      el.setAttribute('data-yt-blocked', 'true');
+      newlyBlocked++;
+    });
+  }
+  
+  // 4. Search Feed Shorts
+  if (activeSettings.hideSearchShorts) {
+    const searchElements = document.querySelectorAll(
+      'ytd-reel-shelf-renderer:not([data-yt-blocked]), ' +
+      'ytd-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])'
+    );
+    searchElements.forEach(el => {
+      el.setAttribute('data-yt-blocked', 'true');
+      newlyBlocked++;
+    });
+  }
+  
+  // 5. Recommended Sidebar Shorts (Watch page)
+  if (activeSettings.hideRecommendedShorts) {
+    const recElements = document.querySelectorAll(
+      'ytd-compact-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ' +
+      'ytd-reel-shelf-renderer:not([data-yt-blocked])'
+    );
+    recElements.forEach(el => {
+      el.setAttribute('data-yt-blocked', 'true');
+      newlyBlocked++;
+    });
+  }
+  
+  // 6. Playables Feed (Robust attributes & text-based check)
+  if (activeSettings.hidePlayables) {
+    const playablesShelves = document.querySelectorAll(
+      'ytd-rich-section-renderer:not([data-yt-blocked])'
+    );
+    playablesShelves.forEach(el => {
+      const hasPlayablesLink = el.querySelector('a[href*="/playables"]') || el.querySelector('[is-mini-game-card-shelf]');
+      const hasPlayablesText = el.textContent && el.textContent.toLowerCase().includes('playables');
+      
+      if (hasPlayablesLink || hasPlayablesText) {
+        el.setAttribute('data-yt-blocked', 'true');
+        el.classList.add('yt-blocked-playables-item');
+        newlyBlocked++;
+      }
+    });
+  }
+  
+  if (newlyBlocked > 0) {
+    sessionBlockedCount += newlyBlocked;
+    pendingBlockedIncrement += newlyBlocked;
+    updateCounterInStorage();
+    
+    // Broadcast stats update to side panel
+    chrome.runtime.sendMessage({
+      action: 'statsUpdated',
+      sessionBlocked: sessionBlockedCount
+    }).catch(() => { /* ignore */ });
+  }
+}
+
+// Debounce local storage increments to optimize performance
+function updateCounterInStorage() {
+  if (updateTimeout) return;
+  updateTimeout = setTimeout(() => {
+    const inc = pendingBlockedIncrement;
+    pendingBlockedIncrement = 0;
+    
+    chrome.storage.local.get({ totalBlocked: 0 }, (data) => {
+      const newTotal = data.totalBlocked + inc;
+      chrome.storage.local.set({ totalBlocked: newTotal }, () => {
+        updateTimeout = null;
+      });
+    });
+  }, 1000);
+}
+
+// Listen for settings updates from the side panel via shared storage
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === 'local') {
+    let updated = false;
+    for (const key in changes) {
+      if (activeSettings[key] !== undefined) {
+        activeSettings[key] = changes[key].newValue;
+        updated = true;
+      }
+    }
+    if (updated) {
+      applyStylingClasses();
+    }
+  }
+});
+
+// Listen for message requests from the side panel
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'requestSessionStats') {
+    sendResponse({ sessionBlocked: sessionBlockedCount });
+  }
+});
+
+// Run
+init();

@@ -1,0 +1,51 @@
+/* ==========================================================================
+   YT++ Content Styles (Injected into YouTube)
+   ========================================================================== */
+
+/* --- Shorts Hiding Rules --- */
+
+/* 1. Sidebar Nav Shorts Links (Expanded & Collapsed) */
+html.yt-hide-sidebar-shorts ytd-guide-entry-renderer:has(a[href*="/shorts"]),
+html.yt-hide-sidebar-shorts ytd-mini-guide-entry-renderer:has(a[href*="/shorts"]),
+html.yt-hide-sidebar-shorts ytd-guide-entry-renderer:has(a[title*="Shorts"]),
+html.yt-hide-sidebar-shorts ytd-mini-guide-entry-renderer:has(a[title*="Shorts"]),
+html.yt-hide-sidebar-shorts .yt-blocked-sidebar-item {
+  display: none !important;
+}
+
+/* 2. Home Screen Grid - Shorts Section / Shelves */
+html.yt-hide-home-shorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html.yt-hide-home-shorts ytd-rich-section-renderer:has(ytd-reel-shelf-renderer),
+html.yt-hide-home-shorts ytd-rich-shelf-renderer[is-shorts],
+html.yt-hide-home-shorts .yt-blocked-home-item {
+  display: none !important;
+}
+
+/* 3. Subscriptions Feed Shorts */
+html.yt-hide-subscription-shorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html.yt-hide-subscription-shorts ytd-grid-video-renderer:has(a[href*="/shorts/"]),
+html.yt-hide-subscription-shorts ytd-rich-item-renderer:has(a[href*="/shorts/"]) {
+  display: none !important;
+}
+
+/* 4. Search Page Results - Shorts shelves & individual Shorts */
+html.yt-hide-search-shorts ytd-reel-shelf-renderer,
+html.yt-hide-search-shorts ytd-video-renderer:has(a[href*="/shorts/"]) {
+  display: none !important;
+}
+
+/* 5. Recommended Sidebar Shorts (Watch Page) */
+html.yt-hide-recommended-shorts ytd-compact-video-renderer:has(a[href*="/shorts/"]),
+html.yt-hide-recommended-shorts ytd-reel-shelf-renderer {
+  display: none !important;
+}
+
+/* 6. Playables Feed (Games) */
+html.yt-hide-playables ytd-rich-section-renderer:has(a[href*="/playables"]),
+html.yt-hide-playables ytd-rich-section-renderer:has([is-mini-game-card-shelf]),
+html.yt-hide-playables .yt-blocked-playables-item {
+  display: none !important;
+}
+
+
+
