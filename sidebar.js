@@ -1,0 +1,212 @@
+/* ==========================================================================
+   YT++ Sidebar Script (Runs in Chrome Native Side Panel)
+   ========================================================================== */
+
+const TOGGLE_IDS = [
+  'hideSidebarShorts',
+  'hideHomeShorts',
+  'hideSubscriptionShorts',
+  'hideSearchShorts',
+  'hideRecommendedShorts',
+  'hidePlayables',
+  'redirectShorts'
+];
+
+let currentTheme = 'cyberpunk';
+let currentSessionCount = 0;
+let currentLifetimeCount = 0;
+
+// Initialize
+function init() {
+  // Load settings from storage
+  chrome.storage.local.get(null, (settings) => {
+    // 1. Set Checkboxes
+    TOGGLE_IDS.forEach(id => {
+      const checkbox = document.getElementById(id);
+      if (checkbox && settings[id] !== undefined) {
+        checkbox.checked = settings[id];
+      }
+    });
+
+    // 2. Set Active Theme
+    if (settings.theme) {
+      setTheme(settings.theme);
+    }
+
+    // 3. Set Lifetime Stats
+    if (settings.totalBlocked !== undefined) {
+      currentLifetimeCount = settings.totalBlocked;
+      document.getElementById('lifetime-count').textContent = currentLifetimeCount;
+    }
+
+    // 4. Load stats for the currently active tab
+    updateStatsForActiveTab();
+  });
+
+  // Setup Event Listeners
+  setupListeners();
+}
+
+// Setup side panel listeners
+function setupListeners() {
+  // 1. Listen for toggle changes and save
+  TOGGLE_IDS.forEach(id => {
+    const checkbox = document.getElementById(id);
+    if (checkbox) {
+      checkbox.addEventListener('change', () => {
+        saveSettings();
+      });
+    }
+  });
+
+  // 2. Theme select buttons
+  const themeBtns = document.querySelectorAll('.theme-btn');
+  themeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const theme = btn.getAttribute('data-theme');
+      setTheme(theme);
+      saveSettings();
+    });
+  });
+
+  // 3. Listen for tab switches and page loads to sync stats
+  chrome.tabs.onActivated.addListener(updateStatsForActiveTab);
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+    if (changeInfo.status === 'complete' || changeInfo.url) {
+      updateStatsForActiveTab();
+    }
+  });
+
+  // 4. Listen for stats updates sent from the content script
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.action === 'statsUpdated') {
+      // Check if message is coming from the currently active tab
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        if (tabs[0] && sender.tab && tabs[0].id === sender.tab.id) {
+          if (message.sessionBlocked !== undefined && message.sessionBlocked !== currentSessionCount) {
+            const prev = currentSessionCount;
+            currentSessionCount = message.sessionBlocked;
+            animateNumber('session-count', prev, currentSessionCount, 300);
+          }
+        }
+      });
+    }
+  });
+
+  // 5. Sync settings if updated from another page (like popup)
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'local') {
+      if (changes.totalBlocked && changes.totalBlocked.newValue !== undefined) {
+        const prevLifetime = currentLifetimeCount;
+        currentLifetimeCount = changes.totalBlocked.newValue;
+        animateNumber('lifetime-count', prevLifetime, currentLifetimeCount, 300);
+      }
+      
+      TOGGLE_IDS.forEach(id => {
+        if (changes[id] && changes[id].newValue !== undefined) {
+          const checkbox = document.getElementById(id);
+          if (checkbox) {
+            checkbox.checked = changes[id].newValue;
+          }
+        }
+      });
+
+      if (changes.theme && changes.theme.newValue !== undefined) {
+        setTheme(changes.theme.newValue);
+      }
+    }
+  });
+}
+
+// Set side panel visual theme
+function setTheme(themeName) {
+  currentTheme = themeName;
+  const body = document.body;
+  body.className = '';
+  body.classList.add(`theme-${themeName}`);
+
+  const themeBtns = document.querySelectorAll('.theme-btn');
+  themeBtns.forEach(btn => {
+    if (btn.getAttribute('data-theme') === themeName) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+}
+
+// Save all UI toggles to storage
+function saveSettings() {
+  const settings = {
+    theme: currentTheme
+  };
+
+  TOGGLE_IDS.forEach(id => {
+    const checkbox = document.getElementById(id);
+    if (checkbox) {
+      settings[id] = checkbox.checked;
+    }
+  });
+
+  chrome.storage.local.set(settings);
+}
+
+// Fetch session stats from the active YouTube tab
+function updateStatsForActiveTab() {
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    if (tabs[0] && tabs[0].id && tabs[0].url && tabs[0].url.includes('youtube.com')) {
+      chrome.tabs.sendMessage(tabs[0].id, { action: 'requestSessionStats' }, (response) => {
+        if (chrome.runtime.lastError) {
+          // Content script not loaded yet or connection error
+          setSessionCount(0);
+          return;
+        }
+        if (response && response.sessionBlocked !== undefined) {
+          setSessionCount(response.sessionBlocked);
+        } else {
+          setSessionCount(0);
+        }
+      });
+    } else {
+      setSessionCount(0);
+    }
+  });
+}
+
+function setSessionCount(val) {
+  const prev = currentSessionCount;
+  currentSessionCount = val;
+  animateNumber('session-count', prev, currentSessionCount, 300);
+}
+
+// Digit animation helper
+function animateNumber(elementId, start, end, duration) {
+  const obj = document.getElementById(elementId);
+  if (!obj) return;
+  if (start === end) {
+    obj.textContent = end;
+    return;
+  }
+  
+  const startTime = performance.now();
+  
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    if (elapsed >= duration) {
+      obj.textContent = end;
+      return;
+    }
+    
+    const progress = elapsed / duration;
+    const ease = progress * (2 - progress); // Ease out quad
+    const value = Math.round(start + (end - start) * ease);
+    
+    obj.textContent = value;
+    requestAnimationFrame(update);
+  }
+  
+  requestAnimationFrame(update);
+}
+
+// Load
+document.addEventListener('DOMContentLoaded', init);

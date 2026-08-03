@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YT++ Control Panel</title>
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body class="theme-cyberpunk">
+  <div class="sidebar-wrapper">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="36" height="36">
+          <defs>
+            <filter id="logo-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <g filter="url(#logo-glow)">
+            <g transform="translate(64, 64) rotate(-15)">
+              <path d="M-15,-20 L18,0 L-15,20 Z" fill="#00f2fe" opacity="0.9" />
+            </g>
+            <circle cx="64" cy="64" r="28" fill="none" stroke="#ff0055" stroke-width="6" />
+            <line x1="44" y1="44" x2="84" y2="84" stroke="#ff0055" stroke-width="6" stroke-linecap="round" />
+          </g>
+        </svg>
+        <div class="brand-text">
+          <h1>YT<span class="plus-glow">++</span></h1>
+          <span class="subtitle">SLOP STOPPER</span>
+        </div>
+      </div>
+
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+      <!-- Stats Card -->
+      <section class="card stats-card">
+        <div class="stats-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="9" y1="9" x2="15" y2="9"></line>
+            <line x1="9" y1="13" x2="15" y2="13"></line>
+            <line x1="9" y1="17" x2="13" y2="17"></line>
+          </svg>
+        </div>
+        <div class="stats-data">
+          <span class="stats-label">Slop Blocked (Session)</span>
+          <h2 id="session-count" class="stats-value">0</h2>
+          <span class="stats-lifetime">Lifetime Blocked: <strong id="lifetime-count">0</strong></span>
+        </div>
+      </section>
+
+      <!-- Customization Section -->
+      <section class="section-title">Block Settings</section>
+
+      <section class="card controls-card">
+        <!-- Toggle: Sidebar Shorts -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Hide Sidebar Links</span>
+            <span class="switch-desc">Hides the "Shorts" menu entry on sidebar.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="hideSidebarShorts">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Home Shorts -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Hide Home Grid Shelves</span>
+            <span class="switch-desc">Removes Shorts sections from home feed.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="hideHomeShorts">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Subscription Shorts -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Hide in Subscriptions</span>
+            <span class="switch-desc">Removes Shorts shelves in sub feed.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="hideSubscriptionShorts">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Search Shorts -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Hide in Search Results</span>
+            <span class="switch-desc">Removes Shorts from search grid.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="hideSearchShorts">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Recommended Shorts -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Hide in Recommendations</span>
+            <span class="switch-desc">Removes Shorts from recommendations.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="hideRecommendedShorts">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Playables -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Hide Playables shelf</span>
+            <span class="switch-desc">Removes Playables games from home feed.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="hidePlayables">
+            <span class="slider"></span>
+          </div>
+        </label>
+      </section>
+
+      <section class="section-title">Navigation & Behavior</section>
+
+      <section class="card controls-card">
+        <!-- Toggle: Redirect Shorts -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Auto-Redirect to Watcher</span>
+            <span class="switch-desc">Automatically turns Shorts URLs into normal videos.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="redirectShorts">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+
+      </section>
+
+      <!-- Theme Customization -->
+      <section class="section-title">Interface Theme</section>
+
+      <section class="card themes-card">
+        <div class="themes-grid">
+          <button class="theme-btn active" data-theme="cyberpunk">
+            <span class="theme-dot cyberpunk"></span>
+            Cyberpunk
+          </button>
+          <button class="theme-btn" data-theme="purple">
+            <span class="theme-dot purple"></span>
+            Midnight Violet
+          </button>
+          <button class="theme-btn" data-theme="glassmorphic">
+            <span class="theme-dot glassmorphic"></span>
+            Ice Glass
+          </button>
+          <button class="theme-btn" data-theme="gold">
+            <span class="theme-dot gold"></span>
+            Midnight Gold
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>YT++ Slop Stopper &bull; Clean Feeds, Better Focus</span>
+    </footer>
+  </div>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>
