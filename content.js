@@ -2,6 +2,16 @@
    YT++ Content Script (Runs on youtube.com)
    ========================================================================== */
 
+
+const SELECTORS = {
+  sidebar: 'ytd-guide-entry-renderer:not([data-yt-blocked]), ytd-mini-guide-entry-renderer:not([data-yt-blocked]), ytd-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked]), ytd-mini-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked])',
+  home: 'ytd-rich-section-renderer:not([data-yt-blocked]), ytd-rich-shelf-renderer:not([data-yt-blocked]), ytd-reel-shelf-renderer:not([data-yt-blocked])',
+  subscriptions: 'ytd-grid-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ytd-rich-item-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])',
+  search: 'ytd-reel-shelf-renderer:not([data-yt-blocked]), ytd-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])',
+  recommended: 'ytd-compact-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ytd-reel-shelf-renderer:not([data-yt-blocked])',
+  playables: 'ytd-rich-section-renderer:not([data-yt-blocked])'
+};
+
 let activeSettings = {
   hideSidebarShorts: true,
   hideHomeShorts: true,
@@ -101,12 +111,7 @@ function scanAndCountBlocked() {
   
   // 1. Sidebar Shorts (Robust text-based & link-based check)
   if (activeSettings.hideSidebarShorts) {
-    const sidebarElements = document.querySelectorAll(
-      'ytd-guide-entry-renderer:not([data-yt-blocked]), ' +
-      'ytd-mini-guide-entry-renderer:not([data-yt-blocked]), ' +
-      'ytd-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked]), ' +
-      'ytd-mini-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked])'
-    );
+    const sidebarElements = document.querySelectorAll(SELECTORS.sidebar);
     sidebarElements.forEach(el => {
       const hasShortsLink = el.querySelector('a[href*="/shorts"]') || el.querySelector('a[href*="shorts"]');
       const hasShortsText = el.textContent && el.textContent.toLowerCase().includes('shorts');
@@ -121,11 +126,7 @@ function scanAndCountBlocked() {
   
   // 2. Home Feed shelves (Robust attributes & text-based check)
   if (activeSettings.hideHomeShorts) {
-    const homeShelves = document.querySelectorAll(
-      'ytd-rich-section-renderer:not([data-yt-blocked]), ' +
-      'ytd-rich-shelf-renderer:not([data-yt-blocked]), ' +
-      'ytd-reel-shelf-renderer:not([data-yt-blocked])'
-    );
+    const homeShelves = document.querySelectorAll(SELECTORS.home);
     homeShelves.forEach(el => {
       const isShortsShelf = el.hasAttribute('is-shorts') || 
                             el.tagName.toLowerCase() === 'ytd-reel-shelf-renderer' ||
@@ -141,10 +142,7 @@ function scanAndCountBlocked() {
   
   // 3. Subscriptions Feed Shorts
   if (activeSettings.hideSubscriptionShorts) {
-    const subElements = document.querySelectorAll(
-      'ytd-grid-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ' +
-      'ytd-rich-item-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])'
-    );
+    const subElements = document.querySelectorAll(SELECTORS.subscriptions);
     subElements.forEach(el => {
       el.setAttribute('data-yt-blocked', 'true');
       newlyBlocked++;
@@ -153,10 +151,7 @@ function scanAndCountBlocked() {
   
   // 4. Search Feed Shorts
   if (activeSettings.hideSearchShorts) {
-    const searchElements = document.querySelectorAll(
-      'ytd-reel-shelf-renderer:not([data-yt-blocked]), ' +
-      'ytd-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])'
-    );
+    const searchElements = document.querySelectorAll(SELECTORS.search);
     searchElements.forEach(el => {
       el.setAttribute('data-yt-blocked', 'true');
       newlyBlocked++;
@@ -165,10 +160,7 @@ function scanAndCountBlocked() {
   
   // 5. Recommended Sidebar Shorts (Watch page)
   if (activeSettings.hideRecommendedShorts) {
-    const recElements = document.querySelectorAll(
-      'ytd-compact-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ' +
-      'ytd-reel-shelf-renderer:not([data-yt-blocked])'
-    );
+    const recElements = document.querySelectorAll(SELECTORS.recommended);
     recElements.forEach(el => {
       el.setAttribute('data-yt-blocked', 'true');
       newlyBlocked++;
@@ -177,9 +169,7 @@ function scanAndCountBlocked() {
   
   // 6. Playables Feed (Robust attributes & text-based check)
   if (activeSettings.hidePlayables) {
-    const playablesShelves = document.querySelectorAll(
-      'ytd-rich-section-renderer:not([data-yt-blocked])'
-    );
+    const playablesShelves = document.querySelectorAll(SELECTORS.playables);
     playablesShelves.forEach(el => {
       const hasPlayablesLink = el.querySelector('a[href*="/playables"]') || el.querySelector('[is-mini-game-card-shelf]');
       const hasPlayablesText = el.textContent && el.textContent.toLowerCase().includes('playables');
