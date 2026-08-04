@@ -55,3 +55,9 @@ html.yt-hide-merchandise ytd-merch-shelf-renderer,
 html.yt-hide-merchandise .yt-blocked-merch-item {
   display: none !important;
 }
+
+/* 8. Survey Hiding Rules */
+html.yt-hide-surveys ytd-survey-renderer,
+html.yt-hide-surveys .yt-blocked-survey-item {
+  display: none !important;
+}

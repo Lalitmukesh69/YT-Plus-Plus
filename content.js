@@ -10,6 +10,7 @@ const SELECTORS = {
   search: 'ytd-reel-shelf-renderer:not([data-yt-blocked]), ytd-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])',
   recommended: 'ytd-compact-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ytd-reel-shelf-renderer:not([data-yt-blocked])',
   playables: 'ytd-rich-section-renderer:not([data-yt-blocked])',
+  surveys: 'ytd-survey-renderer:not([data-yt-blocked])',
   merchandise: 'ytd-merch-shelf-renderer:not([data-yt-blocked])'
 };
 
@@ -67,6 +68,7 @@ function applyStylingClasses() {
   toggleClass('yt-hide-search-shorts', activeSettings.hideSearchShorts);
   toggleClass('yt-hide-recommended-shorts', activeSettings.hideRecommendedShorts);
   toggleClass('yt-hide-playables', activeSettings.hidePlayables);
+  toggleClass('yt-hide-surveys', activeSettings.hideSurveys);
   toggleClass('yt-hide-merchandise', activeSettings.hideMerchandise);
   
   // Apply theme class to body or elements
@@ -215,6 +217,17 @@ function scanAndCountBlocked() {
     merchElements.forEach(el => {
       el.setAttribute('data-yt-blocked', 'true');
       el.classList.add('yt-blocked-merch-item');
+      newlyBlocked++;
+    });
+  }
+
+  
+  // 9. Survey panels
+  if (activeSettings.hideSurveys) {
+    const surveyElements = document.querySelectorAll(SELECTORS.surveys);
+    surveyElements.forEach(el => {
+      el.setAttribute('data-yt-blocked', 'true');
+      el.classList.add('yt-blocked-survey-item');
       newlyBlocked++;
     });
   }
