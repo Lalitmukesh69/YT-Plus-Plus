@@ -51,6 +51,26 @@
   --toggle-track: #1e293b;
 }
 
+
+.theme-emerald {
+  --bg-color: #03140c;
+  --text-color: #e6f7ef;
+  --text-muted: #8ca398;
+  --accent-primary: #10b981;
+  --accent-secondary: #34d399;
+  --accent-primary-rgb: 16, 185, 129;
+  --accent-secondary-rgb: 52, 211, 153;
+  --card-bg: rgba(8, 28, 18, 0.7);
+  --border-color: rgba(16, 185, 129, 0.25);
+  --glow-color: rgba(16, 185, 129, 0.35);
+  --toggle-track: #092618;
+}
+
+.theme-dot.emerald {
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+}
+
 .theme-gold {
   --bg-color: #0f0e0d;
   --text-color: #f5f4f0;
