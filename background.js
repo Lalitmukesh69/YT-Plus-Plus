@@ -64,3 +64,16 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 chrome.sidePanel
   .setPanelBehavior({ openPanelOnActionClick: true })
   .catch((error) => console.error("[YT++] Error setting panel behavior:", error));
+
+// Listener for shortcut commands to open side panel
+chrome.commands.onCommand.addListener((command) => {
+  if (command === "open_sidebar") {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0] && tabs[0].id) {
+        chrome.sidePanel.open({ windowId: tabs[0].windowId }).catch((err) => {
+          console.error("[YT++] Error opening side panel via command:", err);
+        });
+      }
+    });
+  }
+});
