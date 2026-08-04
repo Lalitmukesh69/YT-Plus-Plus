@@ -53,5 +53,13 @@
         "https://*.youtube.com/*"
       ]
     }
-  ]
+  ],
+  "commands": {
+    "open_sidebar": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y"
+      },
+      "description": "Open YT++ Control Panel"
+    }
+  }
 }
