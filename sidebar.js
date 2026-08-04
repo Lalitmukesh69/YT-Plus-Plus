@@ -10,6 +10,7 @@ const TOGGLE_IDS = [
   'hideRecommendedShorts',
   'hidePlayables',
   'redirectShorts',
+  'hideSurveys',
   'hideMerchandise'
 ];
 
