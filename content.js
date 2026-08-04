@@ -22,6 +22,7 @@ let activeSettings = {
   hidePlayables: true,
   redirectShorts: true,
   theme: 'cyberpunk',
+  hideSurveys: true,
   hideMerchandise: true,
   blockedKeywords: [],
   totalBlocked: 0
