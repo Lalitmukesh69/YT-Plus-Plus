@@ -19,6 +19,15 @@ const SELECTORS = {
   merchandise: 'ytd-merch-shelf-renderer:not([data-yt-blocked])'
 };
 
+
+const logger = {
+  log(...args) {
+    if (activeSettings.enableDebugLogs) {
+      console.log('[YT++] Debug:', ...args);
+    }
+  }
+};
+
 let activeSettings = {
   hideSidebarShorts: true,
   hideHomeShorts: true,
@@ -91,7 +100,7 @@ function checkUrlAndRedirect() {
     if (parts[1]) {
       const videoId = parts[1].split('?')[0];
       if (videoId) {
-        console.log(`[YT++] Redirecting Shorts video ${videoId} to standard player.`);
+        logger.log(`Redirecting Shorts video ${videoId} to standard player.`);
         window.location.replace(`https://www.youtube.com/watch?v=${videoId}${window.location.search}`);
       }
     }
