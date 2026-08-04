@@ -15,6 +15,7 @@ const TOGGLE_IDS = [
   'hideRecommendedShorts',
   'hidePlayables',
   'redirectShorts',
+  'strictMode',
   'enableDebugLogs',
   'hideSurveys',
   'hideMerchandise'

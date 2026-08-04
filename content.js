@@ -37,6 +37,7 @@ let activeSettings = {
   hidePlayables: true,
   redirectShorts: true,
   theme: 'cyberpunk',
+  strictMode: false,
   enableDebugLogs: false,
   hideSurveys: true,
   hideMerchandise: true,
@@ -120,11 +121,11 @@ function startObserver() {
   
   // Safely wait for body to be loaded
   if (document.body) {
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, activeSettings.strictMode ? { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'is-shorts'] } : { childList: true, subtree: true });
     setTimeout(scanAndCountBlocked, 500);
   } else {
     document.addEventListener('DOMContentLoaded', () => {
-      observer.observe(document.body, { childList: true, subtree: true });
+      observer.observe(document.body, activeSettings.strictMode ? { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'is-shorts'] } : { childList: true, subtree: true });
       setTimeout(scanAndCountBlocked, 500);
     });
   }
