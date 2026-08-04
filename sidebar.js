@@ -9,7 +9,8 @@ const TOGGLE_IDS = [
   'hideSearchShorts',
   'hideRecommendedShorts',
   'hidePlayables',
-  'redirectShorts'
+  'redirectShorts',
+  'hideMerchandise'
 ];
 
 let currentTheme = 'cyberpunk';

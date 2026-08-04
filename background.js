@@ -9,6 +9,7 @@ const ConfigManager = {
     hidePlayables: true,
     redirectShorts: true,
     theme: 'cyberpunk',
+    hideMerchandise: true,
     totalBlocked: 0
   },
   get(keys, callback) {
