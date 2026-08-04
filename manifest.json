@@ -8,16 +8,24 @@
     "sidePanel"
   ],
   "host_permissions": [
-    "https://*.youtube.com/*"
+    "https://*.youtube.com/*",
+    "https://*.music.youtube.com/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["https://*.youtube.com/*"],
-      "js": ["content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://*.youtube.com/*",
+        "https://*.music.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_start"
     }
   ],
@@ -41,7 +49,9 @@
         "sidebar.js",
         "icons/icon.svg"
       ],
-      "matches": ["https://*.youtube.com/*"]
+      "matches": [
+        "https://*.youtube.com/*"
+      ]
     }
   ]
 }
