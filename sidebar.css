@@ -463,3 +463,53 @@ input:checked + .slider:before {
   color: var(--accent-primary);
   background: rgba(255, 255, 255, 0.08);
 }
+
+.keyword-input-container {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.keyword-input-container input {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  padding: 8px 12px;
+  border-radius: 8px;
+  outline: none;
+}
+
+.keyword-input-container .add-btn {
+  background: var(--accent-primary);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.keywords-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.keyword-tag {
+  background: rgba(var(--accent-primary-rgb), 0.1);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keyword-tag .remove-tag {
+  cursor: pointer;
+  color: var(--accent-secondary);
+  font-weight: bold;
+}
