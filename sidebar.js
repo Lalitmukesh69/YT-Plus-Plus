@@ -43,6 +43,24 @@ function init() {
     updateStatsForActiveTab();
   });
 
+  
+  const resetBtn = document.getElementById('reset-stats-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (confirm('Are you sure you want to reset all blocked statistics?')) {
+        chrome.storage.local.set({ totalBlocked: 0 }, () => {
+          currentLifetimeCount = 0;
+          document.getElementById('lifetime-count').textContent = '0';
+          chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+            if (tabs[0] && tabs[0].id) {
+              chrome.tabs.sendMessage(tabs[0].id, { action: 'resetSessionStats' }).catch(() => {});
+            }
+          });
+        });
+      }
+    });
+  }
+
   // Setup Event Listeners
   setupListeners();
 }

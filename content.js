@@ -229,6 +229,15 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 
 // Listen for message requests from the side panel
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'resetSessionStats') {
+    sessionBlockedCount = 0;
+    sendResponse({ success: true });
+    chrome.runtime.sendMessage({
+      action: 'statsUpdated',
+      sessionBlocked: 0
+    }).catch(() => {});
+    return true;
+  }
   if (message.action === 'requestSessionStats') {
     sendResponse({ sessionBlocked: sessionBlockedCount });
   }
