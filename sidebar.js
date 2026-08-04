@@ -16,6 +16,60 @@ let currentTheme = 'cyberpunk';
 let currentSessionCount = 0;
 let currentLifetimeCount = 0;
 
+
+  // Keyword filter logic
+  chrome.storage.local.get({ blockedKeywords: [] }, (data) => {
+    renderKeywords(data.blockedKeywords);
+  });
+
+  const keywordInput = document.getElementById('keyword-input');
+  const addKeywordBtn = document.getElementById('add-keyword-btn');
+
+  if (addKeywordBtn && keywordInput) {
+    const handleAdd = () => {
+      const kw = keywordInput.value.trim();
+      if (kw) {
+        chrome.storage.local.get({ blockedKeywords: [] }, (data) => {
+          if (!data.blockedKeywords.includes(kw)) {
+            const updated = [...data.blockedKeywords, kw];
+            chrome.storage.local.set({ blockedKeywords: updated }, () => {
+              renderKeywords(updated);
+              keywordInput.value = '';
+            });
+          }
+        });
+      }
+    };
+    addKeywordBtn.addEventListener('click', handleAdd);
+    keywordInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') handleAdd();
+    });
+  }
+
+  function renderKeywords(keywords) {
+    const list = document.getElementById('keywords-list');
+    if (!list) return;
+    list.innerHTML = '';
+    keywords.forEach(kw => {
+      const tag = document.createElement('span');
+      tag.className = 'keyword-tag';
+      tag.innerHTML = `${kw} <span class="remove-tag" data-kw="${kw}">&times;</span>`;
+      list.appendChild(tag);
+    });
+    
+    document.querySelectorAll('.remove-tag').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const kwToRemove = e.target.getAttribute('data-kw');
+        chrome.storage.local.get({ blockedKeywords: [] }, (data) => {
+          const updated = data.blockedKeywords.filter(k => k !== kwToRemove);
+          chrome.storage.local.set({ blockedKeywords: updated }, () => {
+            renderKeywords(updated);
+          });
+        });
+      });
+    });
+  }
+
 // Initialize
 function init() {
   // Load settings from storage
