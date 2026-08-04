@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Content script running in the YouTube tab context.
+ * Utilizes MutationObserver to actively filter out layout nodes.
+ */
+
 /* ==========================================================================
    YT++ Content Script (Runs on youtube.com)
    ========================================================================== */
@@ -51,6 +56,9 @@ function init() {
 }
 
 // Apply HTML classes to drive the CSS hiding rules
+/**
+ * Applies layout classes to the documentElement for CSS mapping.
+ */
 function applyStylingClasses() {
   const html = document.documentElement;
   
@@ -113,6 +121,9 @@ function startObserver() {
 }
 
 // Scan elements and update block counts
+/**
+ * Scans the active viewport containers for blacklisted nodes and increments counters.
+ */
 function scanAndCountBlocked() {
   let newlyBlocked = 0;
   
