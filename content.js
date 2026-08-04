@@ -21,6 +21,7 @@ let activeSettings = {
   hidePlayables: true,
   redirectShorts: true,
   theme: 'cyberpunk',
+  blockedKeywords: [],
   totalBlocked: 0
 };
 
@@ -182,6 +183,27 @@ function scanAndCountBlocked() {
     });
   }
   
+  
+  // 7. Custom Keyword Blocklist
+  if (activeSettings.blockedKeywords && activeSettings.blockedKeywords.length > 0) {
+    const videoCards = document.querySelectorAll(
+      'ytd-video-renderer:not([data-yt-blocked]), ' +
+      'ytd-rich-item-renderer:not([data-yt-blocked])'
+    );
+    videoCards.forEach(el => {
+      const titleEl = el.querySelector('#video-title');
+      if (titleEl && titleEl.textContent) {
+        const titleText = titleEl.textContent.toLowerCase();
+        const matchesKeyword = activeSettings.blockedKeywords.some(kw => titleText.includes(kw.toLowerCase()));
+        if (matchesKeyword) {
+          el.setAttribute('data-yt-blocked', 'true');
+          el.style.display = 'none';
+          newlyBlocked++;
+        }
+      }
+    });
+  }
+
   if (newlyBlocked > 0) {
     sessionBlockedCount += newlyBlocked;
     pendingBlockedIncrement += newlyBlocked;
