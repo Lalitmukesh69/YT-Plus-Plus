@@ -49,3 +49,9 @@ html.yt-hide-playables .yt-blocked-playables-item {
 
 
 
+
+/* 7. Merchandise Hiding Rules */
+html.yt-hide-merchandise ytd-merch-shelf-renderer,
+html.yt-hide-merchandise .yt-blocked-merch-item {
+  display: none !important;
+}

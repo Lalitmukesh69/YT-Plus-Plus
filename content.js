@@ -9,7 +9,8 @@ const SELECTORS = {
   subscriptions: 'ytd-grid-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ytd-rich-item-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])',
   search: 'ytd-reel-shelf-renderer:not([data-yt-blocked]), ytd-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])',
   recommended: 'ytd-compact-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ytd-reel-shelf-renderer:not([data-yt-blocked])',
-  playables: 'ytd-rich-section-renderer:not([data-yt-blocked])'
+  playables: 'ytd-rich-section-renderer:not([data-yt-blocked])',
+  merchandise: 'ytd-merch-shelf-renderer:not([data-yt-blocked])'
 };
 
 let activeSettings = {
@@ -65,6 +66,7 @@ function applyStylingClasses() {
   toggleClass('yt-hide-search-shorts', activeSettings.hideSearchShorts);
   toggleClass('yt-hide-recommended-shorts', activeSettings.hideRecommendedShorts);
   toggleClass('yt-hide-playables', activeSettings.hidePlayables);
+  toggleClass('yt-hide-merchandise', activeSettings.hideMerchandise);
   
   // Apply theme class to body or elements
   html.setAttribute('data-yt-theme', activeSettings.theme);
@@ -202,6 +204,17 @@ function scanAndCountBlocked() {
           newlyBlocked++;
         }
       }
+    });
+  }
+
+  
+  // 8. Merchandise shelves
+  if (activeSettings.hideMerchandise) {
+    const merchElements = document.querySelectorAll(SELECTORS.merchandise);
+    merchElements.forEach(el => {
+      el.setAttribute('data-yt-blocked', 'true');
+      el.classList.add('yt-blocked-merch-item');
+      newlyBlocked++;
     });
   }
 
