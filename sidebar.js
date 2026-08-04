@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Control Panel sidebar controller orchestrating UI switches,
+ * numerical ticker animations, and settings syncing routines.
+ */
+
 /* ==========================================================================
    YT++ Sidebar Script (Runs in Chrome Native Side Panel)
    ========================================================================== */
@@ -236,6 +241,10 @@ function setupListeners() {
 }
 
 // Set side panel visual theme
+/**
+ * Applies a visual theme class to the document body container.
+ * @param {string} themeName - Theme key name.
+ */
 function setTheme(themeName) {
   currentTheme = themeName;
   const body = document.body;
@@ -297,6 +306,13 @@ function setSessionCount(val) {
 }
 
 // Digit animation helper
+/**
+ * Performs a cubic transition animation on dynamic numeric tickers.
+ * @param {string} elementId - Target DOM node identifier.
+ * @param {number} start - Beginning counter digit.
+ * @param {number} end - Destination counter digit.
+ * @param {number} duration - Time duration in milliseconds.
+ */
 function animateNumber(elementId, start, end, duration) {
   const obj = document.getElementById(elementId);
   if (!obj) return;
