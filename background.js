@@ -1,4 +1,12 @@
+/**
+ * @fileoverview Background script handles initial configuration defaults,
+ * tab updates listener for URL redirection, and key commands listener interface.
+ */
+
 // Default settings
+/**
+ * ConfigManager encapsulating defaults and storage interface.
+ */
 const ConfigManager = {
   defaults: {
     hideSidebarShorts: true,
