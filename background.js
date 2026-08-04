@@ -1,27 +1,35 @@
 // Default settings
-const DEFAULT_SETTINGS = {
-  hideSidebarShorts: true,
-  hideHomeShorts: true,
-  hideSubscriptionShorts: true,
-  hideSearchShorts: true,
-  hideRecommendedShorts: true,
-  hidePlayables: true,
-  redirectShorts: true,
-  theme: 'cyberpunk',
-  totalBlocked: 0
+const ConfigManager = {
+  defaults: {
+    hideSidebarShorts: true,
+    hideHomeShorts: true,
+    hideSubscriptionShorts: true,
+    hideSearchShorts: true,
+    hideRecommendedShorts: true,
+    hidePlayables: true,
+    redirectShorts: true,
+    theme: 'cyberpunk',
+    totalBlocked: 0
+  },
+  get(keys, callback) {
+    chrome.storage.local.get(keys || Object.keys(this.defaults), callback);
+  },
+  set(settings, callback) {
+    chrome.storage.local.set(settings, callback);
+  }
 };
 
 // Initialize settings on installation
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS), (result) => {
+  ConfigManager.get(null, (result) => {
     const updatedSettings = {};
-    for (const key in DEFAULT_SETTINGS) {
+    for (const key in ConfigManager.defaults) {
       if (result[key] === undefined) {
-        updatedSettings[key] = DEFAULT_SETTINGS[key];
+        updatedSettings[key] = ConfigManager.defaults[key];
       }
     }
     if (Object.keys(updatedSettings).length > 0) {
-      chrome.storage.local.set(updatedSettings);
+      ConfigManager.set(updatedSettings);
     }
   });
 });
@@ -30,7 +38,7 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   // We look for URL updates
   if (changeInfo.url && changeInfo.url.includes("youtube.com/shorts/")) {
-    chrome.storage.local.get({ redirectShorts: true }, (settings) => {
+    ConfigManager.get({ redirectShorts: true }, (settings) => {
       if (settings.redirectShorts) {
         const urlStr = changeInfo.url;
         try {
