@@ -9,11 +9,11 @@
 
 
 const SELECTORS = {
-  sidebar: 'ytd-guide-entry-renderer:not([data-yt-blocked]), ytd-mini-guide-entry-renderer:not([data-yt-blocked]), ytd-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked]), ytd-mini-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked])',
-  home: 'ytd-rich-section-renderer:not([data-yt-blocked]), ytd-rich-shelf-renderer:not([data-yt-blocked]), ytd-reel-shelf-renderer:not([data-yt-blocked])',
+  sidebar: 'ytd-guide-entry-renderer:not([data-yt-blocked]), ytd-mini-guide-entry-renderer:not([data-yt-blocked]), ytd-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked]), ytd-mini-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked]), ytmusic-guide-entry-renderer:has(a[href*="/shorts"]):not([data-yt-blocked])',
+  home: 'ytd-rich-section-renderer:not([data-yt-blocked]), ytd-rich-shelf-renderer:not([data-yt-blocked]), ytd-reel-shelf-renderer:not([data-yt-blocked]), ytmusic-carousel-shelf-renderer:has(a[href*="/shorts"]):not([data-yt-blocked]), ytmusic-shelf-renderer:has(a[href*="/shorts"]):not([data-yt-blocked])',
   subscriptions: 'ytd-grid-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ytd-rich-item-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])',
-  search: 'ytd-reel-shelf-renderer:not([data-yt-blocked]), ytd-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked])',
-  recommended: 'ytd-compact-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ytd-reel-shelf-renderer:not([data-yt-blocked])',
+  search: 'ytd-reel-shelf-renderer:not([data-yt-blocked]), ytd-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ytmusic-responsive-list-item-renderer:has(a[href*="/shorts"]):not([data-yt-blocked])',
+  recommended: 'ytd-compact-video-renderer:has(a[href*="/shorts/"]):not([data-yt-blocked]), ytd-reel-shelf-renderer:not([data-yt-blocked]), ytmusic-responsive-list-item-renderer:has(a[href*="/shorts"]):not([data-yt-blocked])',
   playables: 'ytd-rich-section-renderer:not([data-yt-blocked])',
   surveys: 'ytd-survey-renderer:not([data-yt-blocked])',
   merchandise: 'ytd-merch-shelf-renderer:not([data-yt-blocked])'
@@ -40,12 +40,60 @@ let activeSettings = {
   enableDebugLogs: false,
   hideSurveys: true,
   hideMerchandise: true,
+  keywordCaseSensitive: false,
+  keywordRegex: false,
   blockedKeywords: [],
+  blockedChannels: [],
+  whitelistedChannels: [],
+  redirectTarget: 'watch',
+  blockHistory: {},
+  blockCategories: { shorts: 0, playables: 0, other: 0 },
+  hideComments: false,
+  hideLiveChat: false,
+  hideEndScreens: false,
+  hideInfoCards: false,
+  autoExpandDescription: false,
+  autoCollapseDescription: false,
+  hideCommunityPosts: false,
+  hideMixesPlaylists: false,
+  hideMoviesStore: false,
+  hideBreakingNews: false,
+  customUserCss: "",
+  searchOnlyMode: false,
+  autoTheaterMode: false,
+  hideDonations: false,
+  hideThumbnailMetrics: false,
+  hidePlayerProgress: false,
+  hideJoinButtons: false,
+  hidePremiumUpsells: false,
+  hideNotificationBell: false,
+  hideCreateIcon: false,
+  hideVoiceSearch: false,
+  hideYoutubeKids: false,
+  hideEndScreenChannelLogo: false,
+  autoUnmute: false,
+  autoMaxQuality: false,
+  hideShoppingShelf: false,
+  hideProfileAvatar: false,
+  useCloudSync: false,
+  hideAutoplayQueue: false,
+  customPrimaryColor: "#ff0055",
+  customSecondaryColor: "#00f2fe",
+  blockedItemsLog: [],
+  hideSponsoredAds: false,
+  hidePeopleAlsoSearchFor: false,
+  mobileLayoutEmulation: false,
+  playbackSpeed: "1",
+  audioOnlyMode: false,
+  enablePrivacyRedirect: false,
+  hideProductOverlays: false,
+  benchmarkTime: 0,
   totalBlocked: 0
 };
 
 let sessionBlockedCount = 0;
 let pendingBlockedIncrement = 0;
+let pendingCategoriesIncrement = { shorts: 0, playables: 0, other: 0 };
 let updateTimeout = null;
 
 // Initialize
@@ -88,6 +136,33 @@ function applyStylingClasses() {
   toggleClass('yt-hide-playables', activeSettings.hidePlayables);
   toggleClass('yt-hide-surveys', activeSettings.hideSurveys);
   toggleClass('yt-hide-merchandise', activeSettings.hideMerchandise);
+  toggleClass('yt-hide-comments', activeSettings.hideComments);
+  toggleClass('yt-hide-live-chat', activeSettings.hideLiveChat);
+  toggleClass('yt-hide-end-screens', activeSettings.hideEndScreens);
+  toggleClass('yt-hide-info-cards', activeSettings.hideInfoCards);
+  toggleClass('yt-hide-community-posts', activeSettings.hideCommunityPosts);
+  toggleClass('yt-hide-mixes-playlists', activeSettings.hideMixesPlaylists);
+  toggleClass('yt-hide-movies-store', activeSettings.hideMoviesStore);
+  toggleClass('yt-hide-breaking-news', activeSettings.hideBreakingNews);
+  toggleClass('yt-search-only-mode', activeSettings.searchOnlyMode);
+  toggleClass('yt-hide-donations', activeSettings.hideDonations);
+  toggleClass('yt-hide-thumbnail-metrics', activeSettings.hideThumbnailMetrics);
+  toggleClass('yt-hide-player-progress', activeSettings.hidePlayerProgress);
+  toggleClass('yt-hide-join-buttons', activeSettings.hideJoinButtons);
+  toggleClass('yt-hide-premium-upsells', activeSettings.hidePremiumUpsells);
+  toggleClass('yt-hide-notification-bell', activeSettings.hideNotificationBell);
+  toggleClass('yt-hide-create-icon', activeSettings.hideCreateIcon);
+  toggleClass('yt-hide-voice-search', activeSettings.hideVoiceSearch);
+  toggleClass('yt-hide-youtube-kids', activeSettings.hideYoutubeKids);
+  toggleClass('yt-hide-endscreen-logo', activeSettings.hideEndScreenChannelLogo);
+  toggleClass('yt-hide-shopping-shelf', activeSettings.hideShoppingShelf);
+  toggleClass('yt-hide-profile-avatar', activeSettings.hideProfileAvatar);
+  toggleClass('yt-hide-autoplay-queue', activeSettings.hideAutoplayQueue);
+  toggleClass('yt-hide-sponsored-ads', activeSettings.hideSponsoredAds);
+  toggleClass('yt-hide-people-search', activeSettings.hidePeopleAlsoSearchFor);
+  toggleClass('yt-mobile-layout', activeSettings.mobileLayoutEmulation);
+  toggleClass('yt-audio-only-mode', activeSettings.audioOnlyMode);
+  toggleClass('yt-hide-product-overlays', activeSettings.hideProductOverlays);
   
   // Apply theme class to body or elements
   html.setAttribute('data-yt-theme', activeSettings.theme);

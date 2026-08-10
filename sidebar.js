@@ -17,7 +17,43 @@ const TOGGLE_IDS = [
   'redirectShorts',
   'enableDebugLogs',
   'hideSurveys',
-  'hideMerchandise'
+  'hideMerchandise',
+  'keywordCaseSensitive',
+  'keywordRegex',
+  'hideComments',
+  'hideLiveChat',
+  'hideEndScreens',
+  'hideInfoCards',
+  'autoExpandDescription',
+  'autoCollapseDescription',
+  'hideCommunityPosts',
+  'hideMixesPlaylists',
+  'hideMoviesStore',
+  'hideBreakingNews',
+  'searchOnlyMode',
+  'autoTheaterMode',
+  'hideDonations',
+  'hideThumbnailMetrics',
+  'hidePlayerProgress',
+  'hideJoinButtons',
+  'hidePremiumUpsells',
+  'hideNotificationBell',
+  'hideCreateIcon',
+  'hideVoiceSearch',
+  'hideYoutubeKids',
+  'hideEndScreenChannelLogo',
+  'autoUnmute',
+  'autoMaxQuality',
+  'hideShoppingShelf',
+  'hideProfileAvatar',
+  'useCloudSync',
+  'hideAutoplayQueue',
+  'hideSponsoredAds',
+  'hidePeopleAlsoSearchFor',
+  'mobileLayoutEmulation',
+  'audioOnlyMode',
+  'enablePrivacyRedirect',
+  'hideProductOverlays'
 ];
 
 let currentTheme = 'cyberpunk';
@@ -72,6 +108,118 @@ let currentLifetimeCount = 0;
           const updated = data.blockedKeywords.filter(k => k !== kwToRemove);
           chrome.storage.local.set({ blockedKeywords: updated }, () => {
             renderKeywords(updated);
+          });
+        });
+      });
+    });
+  }
+
+
+  // Channel filter logic
+  chrome.storage.local.get({ blockedChannels: [] }, (data) => {
+    renderChannels(data.blockedChannels || []);
+  });
+
+  const channelInput = document.getElementById('channel-input');
+  const addChannelBtn = document.getElementById('add-channel-btn');
+
+  if (addChannelBtn && channelInput) {
+    const handleAddChannel = () => {
+      const ch = channelInput.value.trim();
+      if (ch) {
+        chrome.storage.local.get({ blockedChannels: [] }, (data) => {
+          const current = data.blockedChannels || [];
+          if (!current.includes(ch)) {
+            const updated = [...current, ch];
+            chrome.storage.local.set({ blockedChannels: updated }, () => {
+              renderChannels(updated);
+              channelInput.value = '';
+            });
+          }
+        });
+      }
+    };
+    addChannelBtn.addEventListener('click', handleAddChannel);
+    channelInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') handleAddChannel();
+    });
+  }
+
+  function renderChannels(channels) {
+    const list = document.getElementById('channels-list');
+    if (!list) return;
+    list.innerHTML = '';
+    channels.forEach(ch => {
+      const tag = document.createElement('span');
+      tag.className = 'keyword-tag';
+      tag.innerHTML = `${ch} <span class="remove-channel-tag" data-ch="${ch}">&times;</span>`;
+      list.appendChild(tag);
+    });
+    
+    list.querySelectorAll('.remove-channel-tag').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const chToRemove = e.target.getAttribute('data-ch');
+        chrome.storage.local.get({ blockedChannels: [] }, (data) => {
+          const current = data.blockedChannels || [];
+          const updated = current.filter(c => c !== chToRemove);
+          chrome.storage.local.set({ blockedChannels: updated }, () => {
+            renderChannels(updated);
+          });
+        });
+      });
+    });
+  }
+
+
+  // Channel Whitelist logic
+  chrome.storage.local.get({ whitelistedChannels: [] }, (data) => {
+    renderWhitelist(data.whitelistedChannels || []);
+  });
+
+  const whitelistInput = document.getElementById('whitelist-input');
+  const addWhitelistBtn = document.getElementById('add-whitelist-btn');
+
+  if (addWhitelistBtn && whitelistInput) {
+    const handleAddWhitelist = () => {
+      const ch = whitelistInput.value.trim();
+      if (ch) {
+        chrome.storage.local.get({ whitelistedChannels: [] }, (data) => {
+          const current = data.whitelistedChannels || [];
+          if (!current.includes(ch)) {
+            const updated = [...current, ch];
+            chrome.storage.local.set({ whitelistedChannels: updated }, () => {
+              renderWhitelist(updated);
+              whitelistInput.value = '';
+            });
+          }
+        });
+      }
+    };
+    addWhitelistBtn.addEventListener('click', handleAddWhitelist);
+    whitelistInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') handleAddWhitelist();
+    });
+  }
+
+  function renderWhitelist(channels) {
+    const list = document.getElementById('whitelist-list');
+    if (!list) return;
+    list.innerHTML = '';
+    channels.forEach(ch => {
+      const tag = document.createElement('span');
+      tag.className = 'keyword-tag';
+      tag.innerHTML = `${ch} <span class="remove-whitelist-tag" data-ch="${ch}">&times;</span>`;
+      list.appendChild(tag);
+    });
+    
+    list.querySelectorAll('.remove-whitelist-tag').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const chToRemove = e.target.getAttribute('data-ch');
+        chrome.storage.local.get({ whitelistedChannels: [] }, (data) => {
+          const current = data.whitelistedChannels || [];
+          const updated = current.filter(c => c !== chToRemove);
+          chrome.storage.local.set({ whitelistedChannels: updated }, () => {
+            renderWhitelist(updated);
           });
         });
       });
