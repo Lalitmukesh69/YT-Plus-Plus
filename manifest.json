@@ -5,7 +5,8 @@
   "description": "Hide YouTube Shorts (slop) and customize your experience with a beautiful slide-out control panel.",
   "permissions": [
     "storage",
-    "sidePanel"
+    "sidePanel",
+    "contextMenus"
   ],
   "host_permissions": [
     "https://*.youtube.com/*",

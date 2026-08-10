@@ -122,20 +122,52 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 
 // Enable opening the side panel by clicking the toolbar action icon
-chrome.sidePanel
-  .setPanelBehavior({ openPanelOnActionClick: true })
-  .catch((error) => console.error("[YT++] Error setting panel behavior:", error));
+if (typeof chrome.sidePanel !== 'undefined' && chrome.sidePanel.setPanelBehavior) {
+  chrome.sidePanel
+    .setPanelBehavior({ openPanelOnActionClick: true })
+    .catch((error) => console.error("[YT++] Error setting panel behavior:", error));
+}
 
 // Listener for shortcut commands to open side panel
 chrome.commands.onCommand.addListener((command) => {
   if (command === "open_sidebar") {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs[0] && tabs[0].id) {
-        chrome.sidePanel.open({ windowId: tabs[0].windowId }).catch((err) => {
-          console.error("[YT++] Error opening side panel via command:", err);
-        });
+        if (typeof chrome.sidePanel !== 'undefined' && chrome.sidePanel.open) {
+          chrome.sidePanel.open({ windowId: tabs[0].windowId }).catch((err) => {
+            console.error("[YT++] Error opening side panel via command:", err);
+          });
+        } else {
+          console.warn("[YT++] sidePanel.open is not supported on this browser.");
+        }
       }
     });
+  }
+});
+
+// Register Context Menu for selecting and adding keyword filters
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.create({
+    id: "add_to_blocklist",
+    title: "Block keyword '%s'",
+    contexts: ["selection"]
+  });
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === "add_to_blocklist" && info.selectionText) {
+    const selectedText = info.selectionText.trim();
+    if (selectedText) {
+      chrome.storage.local.get({ blockedKeywords: [] }, (data) => {
+        const keywords = data.blockedKeywords || [];
+        if (!keywords.includes(selectedText)) {
+          keywords.push(selectedText);
+          chrome.storage.local.set({ blockedKeywords: keywords }, () => {
+            console.log(`[YT++] Added keyword filter via context menu: "${selectedText}"`);
+          });
+        }
+      });
+    }
   }
 });
 
