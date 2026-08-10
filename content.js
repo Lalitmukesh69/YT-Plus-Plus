@@ -182,7 +182,35 @@ function checkUrlAndRedirect() {
       const videoId = parts[1].split('?')[0];
       if (videoId) {
         logger.log(`Redirecting Shorts video ${videoId} to standard player.`);
-        window.location.replace(`https://www.youtube.com/watch?v=${videoId}${window.location.search}`);
+        let newUrl = `https://www.youtube.com/watch?v=${videoId}${window.location.search}`;
+        const target = activeSettings.redirectTarget || 'watch';
+        if (target === 'embed') {
+          newUrl = `https://www.youtube.com/embed/${videoId}${window.location.search}`;
+        } else if (target === 'piped') {
+          newUrl = `https://piped.video/watch?v=${videoId}${window.location.search}`;
+        } else if (target === 'invidious') {
+          newUrl = `https://yewtu.be/watch?v=${videoId}${window.location.search}`;
+        }
+        window.location.replace(newUrl);
+      }
+    }
+  }
+
+  // Watch page privacy frontend redirect (PR 49)
+  if (activeSettings.enablePrivacyRedirect && window.location.pathname.includes('/watch')) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const videoId = urlParams.get('v');
+    if (videoId) {
+      const target = activeSettings.redirectTarget || 'watch';
+      let dest = '';
+      if (target === 'piped') {
+        dest = `https://piped.video/watch?v=${videoId}${window.location.search}`;
+      } else if (target === 'invidious') {
+        dest = `https://yewtu.be/watch?v=${videoId}${window.location.search}`;
+      }
+      if (dest) {
+        logger.log(`Redirecting watch page to privacy frontend: ${dest}`);
+        window.location.replace(dest);
       }
     }
   }

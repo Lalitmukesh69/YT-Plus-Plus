@@ -110,7 +110,15 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
           if (shortsIndex !== -1 && pathParts[shortsIndex + 1]) {
             const videoId = pathParts[shortsIndex + 1];
             // Construct new URL keeping any query params (like t= for time)
-            const newUrl = `https://www.youtube.com/watch?v=${videoId}${url.search}`;
+            let newUrl = `https://www.youtube.com/watch?v=${videoId}${url.search}`;
+            const target = settings.redirectTarget || 'watch';
+            if (target === 'embed') {
+              newUrl = `https://www.youtube.com/embed/${videoId}${url.search}`;
+            } else if (target === 'piped') {
+              newUrl = `https://piped.video/watch?v=${videoId}${url.search}`;
+            } else if (target === 'invidious') {
+              newUrl = `https://yewtu.be/watch?v=${videoId}${url.search}`;
+            }
             chrome.tabs.update(tabId, { url: newUrl });
           }
         } catch (e) {
