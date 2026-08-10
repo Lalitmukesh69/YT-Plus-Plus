@@ -105,6 +105,12 @@ function init() {
     // Apply styling classes to HTML
     applyStylingClasses();
     
+    // Apply custom user CSS
+    applyCustomUserCss();
+
+    // Apply custom theme colors
+    applyCustomThemeColors();
+    
     // Check if current page is Shorts and redirect
     checkUrlAndRedirect();
     
@@ -369,6 +375,8 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     }
     if (updated) {
       applyStylingClasses();
+      applyCustomUserCss();
+      applyCustomThemeColors();
     }
   }
 });
@@ -384,10 +392,120 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }).catch(() => {});
     return true;
   }
-  if (message.action === 'requestSessionStats') {
+    if (message.action === 'requestSessionStats') {
     sendResponse({ sessionBlocked: sessionBlockedCount });
   }
 });
+
+let isDescriptionCollapsedOnScroll = false;
+
+// Auto-expand watch page description panel
+function handleDescriptionToggles() {
+  if (activeSettings.autoExpandDescription && window.location.pathname.includes('/watch')) {
+    const expandButton = document.querySelector('tp-yt-paper-button#expand, ytd-text-inline-expander #expand, #expand-theme, #action-button#expand');
+    if (expandButton && expandButton.getAttribute('aria-expanded') !== 'true') {
+      expandButton.click();
+    }
+  }
+}
+
+// Scroll listener to auto-collapse description panel
+window.addEventListener('scroll', () => {
+  if (activeSettings.autoCollapseDescription && window.location.pathname.includes('/watch')) {
+    if (window.scrollY > 600) {
+      if (!isDescriptionCollapsedOnScroll) {
+        const collapseButton = document.querySelector('tp-yt-paper-button#collapse, ytd-text-inline-expander #collapse, #collapse-theme, #action-button#collapse');
+        if (collapseButton) {
+          collapseButton.click();
+          isDescriptionCollapsedOnScroll = true;
+        }
+      }
+    } else {
+      isDescriptionCollapsedOnScroll = false;
+    }
+  }
+});
+
+// Apply dynamic user stylesheet
+function applyCustomUserCss() {
+  let styleEl = document.getElementById('yt-custom-css');
+  if (activeSettings.customUserCss) {
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'yt-custom-css';
+      document.documentElement.appendChild(styleEl);
+    }
+    styleEl.textContent = activeSettings.customUserCss;
+  } else {
+    if (styleEl) {
+      styleEl.remove();
+    }
+  }
+}
+
+// Automatically click theater mode size button
+function handleAutoTheaterMode() {
+  if (activeSettings.autoTheaterMode && window.location.pathname.includes('/watch')) {
+    const watchApp = document.querySelector('ytd-watch-flexy');
+    if (watchApp && !watchApp.hasAttribute('theater') && !watchApp.hasAttribute('fullscreen')) {
+      const theaterBtn = document.querySelector('button.ytp-size-button');
+      if (theaterBtn) {
+        theaterBtn.click();
+      }
+    }
+  }
+}
+
+// Auto-unmute watch page video
+function handleAutoUnmute() {
+  if (activeSettings.autoUnmute && window.location.pathname.includes('/watch')) {
+    const video = document.querySelector('video.html5-main-video');
+    if (video && video.muted) {
+      const muteBtn = document.querySelector('button.ytp-mute-button');
+      if (muteBtn) {
+        muteBtn.click();
+      }
+    }
+  }
+}
+
+// Auto-quality selector helper
+function handleAutoQuality() {
+  if (activeSettings.autoMaxQuality && window.location.pathname.includes('/watch')) {
+    const player = document.querySelector('.html5-video-player');
+    if (player && typeof player.getAvailableQualityLevels === 'function') {
+      const levels = player.getAvailableQualityLevels();
+      if (levels && levels.length > 0) {
+        const highestQuality = levels[0];
+        if (player.getPlaybackQuality() !== highestQuality) {
+          player.setPlaybackQualityRange(highestQuality);
+        }
+      }
+    }
+  }
+}
+
+// Inject custom accent colors variables to override styling stylesheet
+function applyCustomThemeColors() {
+  let styleEl = document.getElementById('yt-custom-theme-colors');
+  if (activeSettings.customPrimaryColor || activeSettings.customSecondaryColor) {
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'yt-custom-theme-colors';
+      document.documentElement.appendChild(styleEl);
+    }
+    styleEl.textContent = `
+      :root, [data-yt-theme] {
+        --accent-primary: ${activeSettings.customPrimaryColor || '#ff0055'} !important;
+        --accent-secondary: ${activeSettings.customSecondaryColor || '#00f2fe'} !important;
+      }
+    `;
+  } else {
+    if (styleEl) {
+      styleEl.remove();
+    }
+  }
+}
 
 // Run
 init();

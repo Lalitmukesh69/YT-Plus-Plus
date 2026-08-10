@@ -286,6 +286,44 @@ function init() {
       setTheme(settings.theme);
     }
 
+    // Set Redirect Target Selection
+    if (settings.redirectTarget) {
+      const select = document.getElementById('redirectTarget');
+      if (select) {
+        select.value = settings.redirectTarget;
+      }
+    }
+
+    // Set Playback Speed Selection
+    if (settings.playbackSpeed) {
+      const select = document.getElementById('playbackSpeed');
+      if (select) {
+        select.value = settings.playbackSpeed;
+      }
+    }
+
+    // Set Custom CSS textarea
+    if (settings.customUserCss !== undefined) {
+      const textarea = document.getElementById('customUserCss');
+      if (textarea) {
+        textarea.value = settings.customUserCss;
+      }
+    }
+
+    // Set custom accent colors pickers values
+    if (settings.customPrimaryColor) {
+      const picker = document.getElementById('theme-primary-color');
+      if (picker) picker.value = settings.customPrimaryColor;
+    }
+    if (settings.customSecondaryColor) {
+      const picker = document.getElementById('theme-secondary-color');
+      if (picker) picker.value = settings.customSecondaryColor;
+    }
+    applyCustomThemeRGB(settings.customPrimaryColor, settings.customSecondaryColor);
+
+    // Load blocked items log
+    renderBlockedItemsLog();
+
     // 3. Set Lifetime Stats
     if (settings.totalBlocked !== undefined) {
       currentLifetimeCount = settings.totalBlocked;
@@ -395,6 +433,24 @@ function setupListeners() {
         const prevLifetime = currentLifetimeCount;
         currentLifetimeCount = changes.totalBlocked.newValue;
         animateNumber('lifetime-count', prevLifetime, currentLifetimeCount, 300);
+      }
+
+      if (changes.blockHistory || (changes.totalBlocked && changes.totalBlocked.newValue !== undefined)) {
+        drawBarChart();
+      }
+
+      if (changes.blockCategories) {
+        drawDonutChart();
+      }
+
+      if (changes.blockedItemsLog) {
+        renderBlockedItemsLog();
+      }
+
+      if (changes.customPrimaryColor || changes.customSecondaryColor) {
+        const prim = (changes.customPrimaryColor ? changes.customPrimaryColor.newValue : null) || document.getElementById('theme-primary-color')?.value;
+        const sec = (changes.customSecondaryColor ? changes.customSecondaryColor.newValue : null) || document.getElementById('theme-secondary-color')?.value;
+        applyCustomThemeRGB(prim, sec);
       }
       
       TOGGLE_IDS.forEach(id => {
