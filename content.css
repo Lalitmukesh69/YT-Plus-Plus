@@ -254,3 +254,196 @@ html.yt-hide-product-overlays .ytp-product-card,
 html.yt-hide-product-overlays .ytp-paid-content-overlay-link {
   display: none !important;
 }
+
+/* 9. Comments Hiding Rules */
+html.yt-hide-comments ytd-comments,
+html.yt-hide-comments #comments {
+  display: none !important;
+}
+
+/* 10. Live Chat Hiding Rules */
+html.yt-hide-live-chat ytd-live-chat-frame,
+html.yt-hide-live-chat #chat,
+html.yt-hide-live-chat #chat-container {
+  display: none !important;
+}
+
+/* 11. End Screen Recommendation Cards */
+html.yt-hide-end-screens .ytp-ce-element,
+html.yt-hide-end-screens .ytp-ce-video,
+html.yt-hide-end-screens .ytp-ce-channel,
+html.yt-hide-end-screens .ytp-upnext {
+  display: none !important;
+}
+
+/* 12. Video Info Cards */
+html.yt-hide-info-cards .ytp-cards-button,
+html.yt-hide-info-cards .ytp-cards-teaser,
+html.yt-hide-info-cards .ytp-ce-element-show {
+  display: none !important;
+}
+
+/* 13. Community Posts Hiding Rules */
+html.yt-hide-community-posts ytd-backstage-post-thread-renderer,
+html.yt-hide-community-posts ytd-post-renderer,
+html.yt-hide-community-posts ytd-rich-shelf-renderer[is-backstage] {
+  display: none !important;
+}
+
+/* 14. Mixes & Playlists Hiding Rules */
+html.yt-hide-mixes-playlists ytd-rich-item-renderer:has(a[href*="list=RD"]),
+html.yt-hide-mixes-playlists ytd-compact-playlist-renderer,
+html.yt-hide-mixes-playlists ytd-playlist-renderer,
+html.yt-hide-mixes-playlists ytd-radio-renderer {
+  display: none !important;
+}
+
+/* 15. Movie & Store shelves */
+html.yt-hide-movies-store ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-movie]),
+html.yt-hide-movies-store ytd-compact-movie-renderer,
+html.yt-hide-movies-store ytd-movie-renderer,
+html.yt-hide-movies-store ytd-offer-section-renderer {
+  display: none !important;
+}
+
+/* 16. Breaking News shelves */
+html.yt-hide-breaking-news ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-news]),
+html.yt-hide-breaking-news ytd-rich-shelf-renderer[is-news] {
+  display: none !important;
+}
+
+/* 17. Search Only Focus Mode */
+html.yt-search-only-mode ytd-browse[page-subtype="home"] ytd-rich-grid-renderer {
+  display: none !important;
+}
+
+/* 18. Donation panels */
+html.yt-hide-donations ytd-donation-shelf-renderer,
+html.yt-hide-donations #donation-shelf {
+  display: none !important;
+}
+
+/* 19. Hide Video views and upload dates */
+html.yt-hide-thumbnail-metrics #metadata-line span.ytd-video-meta-block,
+html.yt-hide-thumbnail-metrics #metadata-line span.ytd-grid-video-renderer,
+html.yt-hide-thumbnail-metrics #metadata-line span.yt-formatted-string {
+  display: none !important;
+}
+
+/* 20. Hide Player Progress Bar Scrubber */
+html.yt-hide-player-progress .ytp-progress-bar-container {
+  opacity: 0 !important;
+  transition: opacity 0.2s ease !important;
+}
+html.yt-hide-player-progress .ytp-chrome-bottom:hover .ytp-progress-bar-container {
+  opacity: 1 !important;
+}
+
+/* 21. Hide Creator Join membership button */
+html.yt-hide-join-buttons ytd-button-renderer:has(a[href*="/join"]),
+html.yt-hide-join-buttons yt-button-renderer.ytd-sponsorships-offer-renderer,
+html.yt-hide-join-buttons ytd-button-renderer:has(tp-yt-paper-button[aria-label*="Join"]) {
+  display: none !important;
+}
+
+/* 22. Premium Upsells Hiding Rules */
+html.yt-hide-premium-upsells ytd-mealbar-promo-renderer,
+html.yt-hide-premium-upsells yt-mealbar-promo-renderer,
+html.yt-hide-premium-upsells ytd-popup-container:has(yt-mealbar-promo-renderer) {
+  display: none !important;
+}
+
+/* 23. Notification Bell Hiding Rules */
+html.yt-hide-notification-bell ytd-notification-topbar-button-renderer,
+html.yt-hide-notification-bell .ytd-notification-topbar-button-renderer {
+  display: none !important;
+}
+
+/* 24. Create Camera Icon Hiding Rules */
+html.yt-hide-create-icon ytd-topbar-menu-button-renderer:has(path[d*="M14 13"]),
+html.yt-hide-create-icon ytd-topbar-menu-button-renderer:has(button[aria-label*="Create"]),
+html.yt-hide-create-icon ytd-topbar-menu-button-renderer:has(a[href*="/upload"]) {
+  display: none !important;
+}
+
+/* 25. Microphone Search Icon Hiding Rules */
+html.yt-hide-voice-search #voice-search-button {
+  display: none !important;
+}
+
+/* 26. YouTube Kids links Hiding Rules */
+html.yt-hide-youtube-kids a[href*="kids.youtube.com"],
+html.yt-hide-youtube-kids ytd-guide-entry-renderer:has(a[title*="Kids"]) {
+  display: none !important;
+}
+
+/* 27. Video End Screen Channel Logo Hiding Rules */
+html.yt-hide-endscreen-logo .ytp-ce-channel-this,
+html.yt-hide-endscreen-logo .ytp-ce-element-show {
+  display: none !important;
+}
+
+/* 28. Store & Shopping Shelf Hiding Rules */
+html.yt-hide-shopping-shelf ytd-merch-shelf-renderer,
+html.yt-hide-shopping-shelf #shopping-shelf,
+html.yt-hide-shopping-shelf ytd-rich-shelf-renderer[is-shopping] {
+  display: none !important;
+}
+
+/* 29. Hide Profile Avatar Icon (PR 37) */
+html.yt-hide-profile-avatar ytd-topbar-menu-button-renderer#avatar-btn,
+html.yt-hide-profile-avatar #avatar-btn {
+  display: none !important;
+}
+
+/* 30. Block Autoplay Next Queue Panel (PR 41) */
+html.yt-hide-autoplay-queue ytd-watch-next-secondary-results-renderer {
+  display: none !important;
+}
+
+/* 31. Sponsored Home Feed Ads Hiding Rules (PR 42) */
+html.yt-hide-sponsored-ads ytd-statement-banner-renderer,
+html.yt-hide-sponsored-ads ytd-banner-promo-renderer,
+html.yt-hide-sponsored-ads ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+html.yt-hide-sponsored-ads ytd-ad-slot-renderer,
+html.yt-hide-sponsored-ads ytd-promoted-sparkles-web-renderer {
+  display: none !important;
+}
+
+/* 32. Block People Also Search For Card (PR 43) */
+html.yt-hide-people-search ytd-horizontal-card-list-renderer {
+  display: none !important;
+}
+
+/* 33. Mobile Layout Emulation Rules (PR 44) */
+html.yt-mobile-layout #page-manager {
+  max-width: 480px !important;
+  margin: 0 auto !important;
+  border-left: 1px solid var(--border-color) !important;
+  border-right: 1px solid var(--border-color) !important;
+}
+html.yt-mobile-layout #masthead-container {
+  max-width: 480px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+html.yt-mobile-layout ytd-mini-guide-renderer {
+  display: none !important;
+}
+
+/* 34. Audio-Only Player Focus Mode (PR 47) */
+html.yt-audio-only-mode ytd-player video {
+  opacity: 0 !important;
+}
+html.yt-audio-only-mode #movie_player {
+  background: #111 url('https://www.gstatic.com/youtube/media/yt_music_logo.png') no-repeat center !important;
+  background-size: contain !important;
+}
+
+/* 35. Block Product Card Overlays (PR 50) */
+html.yt-hide-product-overlays .ytp-suggested-action,
+html.yt-hide-product-overlays .ytp-shopping-button,
+html.yt-hide-product-overlays .ytp-product-card,
+html.yt-hide-product-overlays .ytp-paid-content-overlay-link {
+  display: none !important;
+}
