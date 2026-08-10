@@ -423,6 +423,11 @@ function setupListeners() {
           }
         }
       });
+    } else if (message.action === 'benchmarkUpdated' && message.benchmarkTime !== undefined) {
+      const span = document.getElementById('benchmark-time');
+      if (span) {
+        span.textContent = `${message.benchmarkTime.toFixed(2)}ms`;
+      }
     }
   });
 

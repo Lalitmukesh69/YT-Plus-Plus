@@ -211,12 +211,26 @@ function startObserver() {
   }
 }
 
+// Helper to check if element channel matches whitelistedChannels
+function isWhitelistedCreator(el) {
+  if (!activeSettings.whitelistedChannels || activeSettings.whitelistedChannels.length === 0) return false;
+  const channelEl = el.querySelector('ytd-channel-name a, #channel-name a, #text-container.ytd-channel-name a, yt-formatted-string.ytd-channel-name a');
+  if (channelEl && channelEl.textContent) {
+    const name = channelEl.textContent.trim().toLowerCase();
+    return activeSettings.whitelistedChannels.some(ch => name === ch.toLowerCase());
+  }
+  return false;
+}
+
 // Scan elements and update block counts
 /**
  * Scans the active viewport containers for blacklisted nodes and increments counters.
  */
 function scanAndCountBlocked() {
+  const benchmarkStart = performance.now();
   let newlyBlocked = 0;
+  const blockIncrement = { shorts: 0, playables: 0, other: 0 };
+  const newlyBlockedList = [];
   
   // 1. Sidebar Shorts (Robust text-based & link-based check)
   if (activeSettings.hideSidebarShorts) {
