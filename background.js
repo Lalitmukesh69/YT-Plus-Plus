@@ -150,3 +150,5 @@ chrome.commands.onCommand.addListener((command) => {
 // PR 38 Checkpoint
 
 // PR 41 Checkpoint
+
+// PR 42 Checkpoint
