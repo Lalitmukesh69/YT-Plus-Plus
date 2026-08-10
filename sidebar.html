@@ -676,7 +676,120 @@
           </div>
         </label>
 
+        <!-- Redirect Destination Select -->
+        <div class="switch-container" style="padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.05); align-items: center;">
+          <div class="switch-info">
+            <span class="switch-title" style="font-size: 13px;">Redirect Destination</span>
+            <span class="switch-desc">Choose player for redirected Shorts.</span>
+          </div>
+          <select id="redirectTarget" style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); color: var(--text-color); padding: 4px 8px; border-radius: 6px; outline: none; cursor: pointer;">
+            <option value="watch">Standard Player</option>
+            <option value="embed">Embed Player</option>
+            <option value="piped">Piped Proxy</option>
+            <option value="invidious">Invidious Proxy</option>
+          </select>
+        </div>
 
+        <!-- Toggle: Auto-Expand Description -->
+        <label class="switch-container" style="border-top: 1px solid rgba(255,255,255,0.05);">
+          <div class="switch-info">
+            <span class="switch-title">Auto-Expand Description</span>
+            <span class="switch-desc">Automatically opens description panels.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="autoExpandDescription">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Auto-Collapse Description -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Auto-Collapse on Scroll</span>
+            <span class="switch-desc">Collapses description as you scroll down.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="autoCollapseDescription">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Distraction-Free Search Only Mode -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Search Only Focus Mode</span>
+            <span class="switch-desc">Hides the homepage grid feed completely.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="searchOnlyMode">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Auto Theater Mode -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Auto Theater Mode</span>
+            <span class="switch-desc">Force cinema layout on normal videos.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="autoTheaterMode">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Mobile Emulation (PR 44) -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Mobile Layout Emulation</span>
+            <span class="switch-desc">Centers and restricts desktop layout to compact view.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="mobileLayoutEmulation">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Audio-Only Player Focus (PR 47) -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Audio-Only Focus Mode</span>
+            <span class="switch-desc">Hides the video window completely but plays audio.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="audioOnlyMode">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Enable Privacy Frontends Redirect (PR 49) -->
+        <label class="switch-container">
+          <div class="switch-info">
+            <span class="switch-title">Force Privacy Redirect</span>
+            <span class="switch-desc">Auto-redirects YouTube links to chosen destination.</span>
+          </div>
+          <div class="switch-control">
+            <input type="checkbox" id="enablePrivacyRedirect">
+            <span class="slider"></span>
+          </div>
+        </label>
+
+        <!-- Playback Speed Preset Selection (PR 45) -->
+        <div class="switch-container" style="padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.05); align-items: center; border-bottom: none;">
+          <div class="switch-info">
+            <span class="switch-title" style="font-size: 13px;">Default Playback Speed</span>
+            <span class="switch-desc">Forced speed for video playback.</span>
+          </div>
+          <select id="playbackSpeed" style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); color: var(--text-color); padding: 4px 8px; border-radius: 6px; outline: none; cursor: pointer;">
+            <option value="1">1x (Normal)</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="1.75">1.75x</option>
+            <option value="2">2x</option>
+            <option value="2.5">2.5x</option>
+            <option value="3">3x</option>
+          </select>
+        </div>
       </section>
 
       <!-- Theme Customization -->
