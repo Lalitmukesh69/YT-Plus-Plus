@@ -283,20 +283,71 @@
             <span class="theme-dot gold"></span>
             Midnight Gold
           </button>
+          <button class="theme-btn" data-theme="system">
+            <span class="theme-dot system" style="background: linear-gradient(135deg, #00f2fe 0%, #ff0055 100%); box-shadow: 0 0 6px #00f2fe;"></span>
+            System Theme
+          </button>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05); align-items: center; justify-content: space-between;">
+          <span class="switch-title" style="font-size: 12px;">Custom Theme Builder</span>
+          <div style="display: flex; gap: 8px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+              <span style="font-size: 8px; color: var(--text-muted);">Primary</span>
+              <input type="color" id="theme-primary-color" value="#ff0055" style="border: none; background: none; width: 28px; height: 28px; cursor: pointer; padding: 0;">
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+              <span style="font-size: 8px; color: var(--text-muted);">Secondary</span>
+              <input type="color" id="theme-secondary-color" value="#00f2fe" style="border: none; background: none; width: 28px; height: 28px; cursor: pointer; padding: 0;">
+            </div>
+          </div>
         </div>
       </section>
     </main>
 
     <!-- Footer -->
     
+      <!-- Keyboard Shortcuts Section -->
+      <section class="section-title">Keyboard Shortcuts</section>
+      <section class="card controls-card">
+        <div id="shortcuts-container" class="switch-container" style="flex-direction: column; align-items: flex-start; gap: 8px; border-bottom: none;">
+          <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+            <span class="switch-title" id="shortcut-name">Open Control Panel</span>
+            <kbd id="shortcut-key" style="background: rgba(255,255,255,0.1); border: 1px solid var(--border-color); padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 12px; color: var(--accent-secondary);">Ctrl+Shift+Y</kbd>
+          </div>
+        </div>
+      </section>
+
+      <!-- Help & Troubleshooting Section -->
+      <section class="section-title">Help & Troubleshooting</section>
+      <section class="card controls-card" style="padding: 12px;">
+        <details style="width: 100%; cursor: pointer;">
+          <summary style="font-size: 13px; font-weight: bold; color: var(--accent-secondary); list-style: none; display: flex; justify-content: space-between; align-items: center; outline: none;">
+            <span>FAQ & Instructions</span>
+            <span style="font-size: 10px;">▼</span>
+          </summary>
+          <div style="margin-top: 10px; font-size: 11px; color: var(--text-muted); line-height: 1.5; display: flex; flex-direction: column; gap: 8px;">
+            <p><strong>1. How do I toggle the control panel?</strong><br>Use the hotkey <kbd style="background: rgba(255,255,255,0.05); padding: 1px 4px; border-radius: 3px;">Ctrl+Shift+Y</kbd> or click the browser extension icon.</p>
+            <p><strong>2. What is Strict Mode?</strong><br>Strict DOM scan triggers deeper recursive observers to catch elements dynamically inserted by slow networks or React re-renders.</p>
+            <p><strong>3. How does Whitelisting work?</strong><br>Whitelisted channels bypass all block rules (e.g. keywords and comments) so you never miss uploads from your favorite creators.</p>
+            <p><strong>4. How do I save CSS?</strong><br>Write standard CSS under Custom User CSS and click Save. It injects directly into youtube.com in real-time!</p>
+          </div>
+        </details>
+      </section>
+
       <!-- Maintenance Section -->
       <section class="section-title">Maintenance</section>
-      <section class="card controls-card">
+      <section class="card controls-card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
         <div style="display: flex; gap: 10px; width: 100%;">
-          <button id="export-settings-btn" class="theme-btn" style="flex: 1; justify-content: center;">Export Settings</button>
-          <button id="import-settings-btn" class="theme-btn" style="flex: 1; justify-content: center;">Import Settings</button>
+          <button id="export-settings-btn" class="theme-btn" style="flex: 1; justify-content: center; height: 32px; font-size: 11px;">Export Config</button>
+          <button id="import-settings-btn" class="theme-btn" style="flex: 1; justify-content: center; height: 32px; font-size: 11px;">Import Config</button>
+        </div>
+        <div style="display: flex; gap: 10px; width: 100%;">
+          <button id="export-blocklist-btn" class="theme-btn" style="flex: 1; justify-content: center; height: 32px; font-size: 11px; background: rgba(0, 242, 254, 0.1); border-color: rgba(0, 242, 254, 0.2);">Export Blocklist</button>
+          <button id="import-blocklist-btn" class="theme-btn" style="flex: 1; justify-content: center; height: 32px; font-size: 11px; background: rgba(0, 242, 254, 0.1); border-color: rgba(0, 242, 254, 0.2);">Import Blocklist</button>
         </div>
         <input type="file" id="import-file-input" style="display:none" accept=".json">
+        <input type="file" id="import-blocklist-input" style="display:none" accept=".json">
       </section>
 
     <footer class="footer">
