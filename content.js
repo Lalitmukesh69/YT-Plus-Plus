@@ -331,19 +331,76 @@ function scanAndCountBlocked() {
       el.setAttribute('data-yt-blocked', 'true');
       el.classList.add('yt-blocked-survey-item');
       newlyBlocked++;
+      blockIncrement.other++;
+      newlyBlockedList.push('Survey Panel');
     });
   }
 
   if (newlyBlocked > 0) {
+    blockIncrement.shorts = Math.max(0, newlyBlocked - (blockIncrement.playables + blockIncrement.other));
     sessionBlockedCount += newlyBlocked;
     pendingBlockedIncrement += newlyBlocked;
+    pendingCategoriesIncrement.shorts += blockIncrement.shorts;
+    pendingCategoriesIncrement.playables += blockIncrement.playables;
+    pendingCategoriesIncrement.other += blockIncrement.other;
     updateCounterInStorage();
     
+    if (blockIncrement.shorts > 0) {
+      for (let i = 0; i < blockIncrement.shorts; i++) {
+        newlyBlockedList.push('Shorts Video/Shelf');
+      }
+    }
+    
+    chrome.storage.local.get({ blockedItemsLog: [] }, (data) => {
+      let log = data.blockedItemsLog || [];
+      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      newlyBlockedList.forEach(item => {
+        log.unshift(`[${timestamp}] ${item}`);
+      });
+      log = log.slice(0, 15);
+      chrome.storage.local.set({ blockedItemsLog: log });
+    });
+
     // Broadcast stats update to side panel
     chrome.runtime.sendMessage({
       action: 'statsUpdated',
       sessionBlocked: sessionBlockedCount
     }).catch(() => { /* ignore */ });
+  }
+
+  // Handle Description toggles (Auto-Expand / Collapse)
+  handleDescriptionToggles();
+
+  // Handle Auto Theater Mode
+  handleAutoTheaterMode();
+
+  // Handle Auto Unmute
+  handleAutoUnmute();
+
+  // Handle Auto Quality
+  handleAutoQuality();
+
+  // Handle Playback Speed (PR 45)
+  handlePlaybackSpeed();
+
+  // Calculate and broadcast benchmark duration (PR 46)
+  const duration = performance.now() - benchmarkStart;
+  chrome.runtime.sendMessage({
+    action: 'benchmarkUpdated',
+    benchmarkTime: duration
+  }).catch(() => { /* ignore */ });
+}
+
+// Auto playback speed controller (PR 45)
+function handlePlaybackSpeed() {
+  if (window.location.pathname.includes('/watch')) {
+    const video = document.querySelector('video.html5-main-video');
+    if (video && activeSettings.playbackSpeed) {
+      const targetSpeed = parseFloat(activeSettings.playbackSpeed);
+      if (video.playbackRate !== targetSpeed) {
+        video.playbackRate = targetSpeed;
+      }
+    }
   }
 }
 
@@ -354,9 +411,22 @@ function updateCounterInStorage() {
     const inc = pendingBlockedIncrement;
     pendingBlockedIncrement = 0;
     
-    chrome.storage.local.get({ totalBlocked: 0 }, (data) => {
+    const catsInc = { ...pendingCategoriesIncrement };
+    pendingCategoriesIncrement = { shorts: 0, playables: 0, other: 0 };
+    
+    const today = new Date().toISOString().split('T')[0];
+    
+    chrome.storage.local.get({ totalBlocked: 0, blockHistory: {}, blockCategories: { shorts: 0, playables: 0, other: 0 } }, (data) => {
       const newTotal = data.totalBlocked + inc;
-      chrome.storage.local.set({ totalBlocked: newTotal }, () => {
+      const history = data.blockHistory || {};
+      history[today] = (history[today] || 0) + inc;
+      
+      const categories = data.blockCategories || { shorts: 0, playables: 0, other: 0 };
+      categories.shorts = (categories.shorts || 0) + catsInc.shorts;
+      categories.playables = (categories.playables || 0) + catsInc.playables;
+      categories.other = (categories.other || 0) + catsInc.other;
+      
+      chrome.storage.local.set({ totalBlocked: newTotal, blockHistory: history, blockCategories: categories }, () => {
         updateTimeout = null;
       });
     });
