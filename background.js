@@ -196,3 +196,5 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 // PR 45 Checkpoint
 
 // PR 47 Checkpoint
+
+// PR 50 Checkpoint
