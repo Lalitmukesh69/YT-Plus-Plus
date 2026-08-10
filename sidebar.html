@@ -55,6 +55,64 @@
         </div>
       </section>
 
+      <!-- Benchmark Section -->
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 10px; font-size: 10px; color: var(--text-muted); background: rgba(255,255,255,0.02); border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 12px; font-family: monospace;">
+        <span>Observer Benchmark:</span>
+        <span id="benchmark-time" style="color: var(--accent-secondary); font-weight: bold;">0.00ms</span>
+      </div>
+
+      <!-- Analytics Section -->
+      <section class="section-title">Analytics (Last 7 Days)</section>
+      <section class="card controls-card" style="padding: 14px 10px 10px 10px;">
+        <div id="bar-chart-container" style="width: 100%; height: 120px; position: relative;">
+          <svg id="bar-chart-svg" width="100%" height="100%" style="overflow: visible;"></svg>
+        </div>
+      </section>
+
+      <!-- Category Split Section -->
+      <section class="section-title">Category Breakdown</section>
+      <section class="card controls-card" style="padding: 14px 10px 10px 10px;">
+        <div id="donut-chart-container" style="width: 100%; height: 120px; position: relative; display: flex; align-items: center; justify-content: center;">
+          <svg id="donut-chart-svg" width="100%" height="100%" style="overflow: visible;"></svg>
+        </div>
+      </section>
+
+      <!-- Blocked Items Log Section -->
+      <section class="section-title">Blocked Items Log</section>
+      <section class="card controls-card" style="padding: 12px; max-height: 140px; overflow-y: auto;">
+        <ul id="blocked-items-log" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-family: monospace; font-size: 11px; color: var(--text-color);">
+          <li style="color: var(--text-muted); text-align: center;">No items blocked in this session yet</li>
+        </ul>
+      </section>
+
+      <!-- Pomodoro Section -->
+      <section class="section-title">Pomodoro Focus Timer</section>
+      <section class="card controls-card" style="padding: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span class="switch-title" style="font-size: 13px;">Duration (min)</span>
+          <input type="number" id="pomodoro-duration" value="25" min="1" max="180" style="width: 50px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 4px; padding: 2px 4px; outline: none; text-align: center;">
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button id="pomodoro-btn" class="theme-btn" style="flex: 1; justify-content: center; height: 32px; font-size: 12px; font-weight: bold;">Start Focus</button>
+          <div id="pomodoro-time" style="font-family: monospace; font-size: 16px; font-weight: bold; color: var(--accent-secondary); min-width: 55px; text-align: center; display: none;">25:00</div>
+        </div>
+      </section>
+
+      <!-- Configuration Profiles Section -->
+      <section class="section-title">Configuration Profiles</section>
+      <section class="card controls-card" style="padding: 12px;">
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <select id="profile-select" style="flex: 1; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); color: var(--text-color); padding: 4px 8px; border-radius: 6px; outline: none; cursor: pointer;">
+            <option value="default">Default Profile</option>
+          </select>
+          <button id="delete-profile-btn" class="theme-btn" style="height: 30px; font-size: 11px; background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); color: #f87171; display: flex; align-items: center; justify-content: center;">Delete</button>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="new-profile-name" placeholder="Profile name..." style="flex: 1; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 6px; padding: 4px 8px; outline: none; font-size: 11px;">
+          <button id="save-profile-btn" class="theme-btn" style="height: 30px; font-size: 11px; font-weight: bold; background-color: var(--accent-secondary); display: flex; align-items: center; justify-content: center;">Save Current</button>
+        </div>
+      </section>
+
       <!-- Customization Section -->
       <section class="section-title">Block Settings</section>
 
