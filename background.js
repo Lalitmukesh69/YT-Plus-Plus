@@ -17,6 +17,7 @@ const ConfigManager = {
     hidePlayables: true,
     redirectShorts: true,
     theme: 'cyberpunk',
+    strictMode: false,
     enableDebugLogs: false,
     hideSurveys: true,
     hideMerchandise: true,
